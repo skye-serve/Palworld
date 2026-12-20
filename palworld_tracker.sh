@@ -31,6 +31,7 @@ get_server_info() {
 # --- SHUTDOWN INTERCEPTOR ---
 # ========================================================
 send_offline() {
+    > current_players.tmp   # Skye Serve app: nobody online while stopped
     CUR_TIME=$(date +'%T')
     get_server_info
     cat <<EOF > payload.json
@@ -74,6 +75,7 @@ while true; do
         COLOR=16766720
         PLAYERS=0
         FINAL_LIST="Waiting for server..."
+        > current_players.tmp   # Skye Serve app: nobody online yet
     else
         STATUS="🟢 Online"
         COLOR=5763719
@@ -84,6 +86,8 @@ while true; do
         
         # Count the players
         PLAYERS=$(echo "$CLEAN_PLAYERS" | grep -c "[^[:space:]]")
+        # Skye Serve app reads the online list from this file (same as the ASA tracker)
+        printf '%s\n' "$CLEAN_PLAYERS" > current_players.tmp
         
         if [ "$PLAYERS" -eq 0 ]; then
             FINAL_LIST="None online"
