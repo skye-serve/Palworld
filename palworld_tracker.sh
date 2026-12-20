@@ -50,7 +50,7 @@ send_offline() {
   }]
 }
 EOF
-    if [ -s "$MSG_ID_FILE" ]; then
+    if [ -n "${DISCORD_WEBHOOK}" ] && [ -s "$MSG_ID_FILE" ]; then
         MESSAGE_ID=$(cat "$MSG_ID_FILE")
         curl -s -o /dev/null -X PATCH -H "Content-Type: application/json" -d @payload.json "${DISCORD_WEBHOOK}/messages/${MESSAGE_ID}"
     fi
@@ -115,7 +115,9 @@ while true; do
 }
 EOF
 
-    if [ ! -s "$MSG_ID_FILE" ]; then
+    if [ -z "${DISCORD_WEBHOOK}" ]; then
+        :   # No Discord webhook set: only keep current_players.tmp for the Skye Serve app
+    elif [ ! -s "$MSG_ID_FILE" ]; then
         RESPONSE=$(curl -s -X POST -H "Content-Type: application/json" -d @payload.json "${DISCORD_WEBHOOK}?wait=true")
         NEW_ID=$(echo "$RESPONSE" | grep -o '"id":"[0-9]*"' | head -n 1 | cut -d'"' -f4)
         if [[ "$NEW_ID" =~ ^[0-9]+$ ]]; then echo "$NEW_ID" > "$MSG_ID_FILE"; fi
