@@ -17,6 +17,9 @@ rm -f "payload.json"
 
 echo "--- Palworld RCON Tracker Started: $(date) ---" > tracker_debug.log
 
+# Use the RCON client the startup script downloads (./rcon), else one on PATH
+if [ -x ./rcon ]; then RCON_BIN=./rcon; else RCON_BIN=rcon; fi
+
 # ========================================================
 # --- INFO EXTRACTOR ---
 # ========================================================
@@ -67,7 +70,7 @@ while true; do
 
     # 1. Ask the server who is online
     # Using timeout to prevent the script from hanging if RCON is unresponsive
-    RAW_PLAYERS=$(timeout 3 rcon -t rcon -a 127.0.0.1:${RCON_PORT} -p "${ADMIN_PASSWORD}" ShowPlayers 2>/dev/null)
+    RAW_PLAYERS=$(timeout 3 "$RCON_BIN" -t rcon -a 127.0.0.1:${RCON_PORT} -p "${ADMIN_PASSWORD}" ShowPlayers 2>/dev/null)
     
     # 2. Check if the server responded
     if [[ -z "$RAW_PLAYERS" ]] || [[ "$RAW_PLAYERS" == *"Unknown command"* ]] || [[ "$RAW_PLAYERS" == *"refused"* ]]; then
